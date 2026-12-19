@@ -1,3 +1,9 @@
+# fastplyr (development version)
+
+- Fixed a segfault that occurred when a grouped data frame contained empty groups.
+
+- Fixed undefined behaviour when copying zero-length vectors.
+
 # fastplyr 0.9.92
 
 - Removed non-API C functions.
