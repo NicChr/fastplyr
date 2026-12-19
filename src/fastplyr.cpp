@@ -366,24 +366,24 @@ SEXP cpp_df_run_id(SEXP x){
   int n_cols = Rf_length(x);
   int n_rows = df::nrow(x);
 
-  const SEXP *p_x = VECTOR_PTR_RO(x);
-
-  for (int l = n_cols - 1; l >= 0; --l){
-    if (altrep::is_compact_seq(p_x[l])){
-      SEXP out = SHIELD(compact_int_seq_len(n_rows)); ++NP;
-      YIELD(NP);
-      return out;
-    }
-    if (cpp_is_exotic(p_x[l])){
-      SEXP fp_group_id_fn = SHIELD(fn::find_pkg_fun("group_id", "fastplyr", false)); ++NP;
-      SEXP group_ids = SHIELD(fn::eval_fn(fp_group_id_fn, p_x[l], arg("order") = false)); ++NP;
-      SHIELD(x = Rf_shallow_duplicate(x)); ++NP;
-      SET_VECTOR_ELT(x, l, group_ids);
+  for (int l = 0; l < n_cols; ++l){
+    if (altrep::is_compact_seq(VECTOR_ELT(x, l))){
+      return compact_int_seq_len(n_rows);
     }
   }
 
-  // Re-point to the possibly shallow duplicated list `x`
-  p_x = VECTOR_PTR_RO(x);
+  SHIELD(x = Rf_shallow_duplicate(x)); ++NP;
+
+  for (int l = 0; l < n_cols; ++l){
+    if (cpp_is_exotic(VECTOR_ELT(x, l))){
+      SEXP fp_group_id_fn = SHIELD(fn::find_pkg_fun("group_id", "fastplyr", false));
+      SEXP group_ids = SHIELD(fn::eval_fn(fp_group_id_fn, R_BaseEnv, VECTOR_ELT(x, l), arg("order") = false));
+      SET_VECTOR_ELT(x, l, group_ids);
+      YIELD(2);
+    }
+  }
+
+  const SEXP *p_x = VECTOR_PTR_RO(x);
 
   SEXP out = SHIELD(new_vector<int>(n_rows)); ++NP;
   int* RESTRICT p_out = INTEGER(out);

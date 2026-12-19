@@ -4,6 +4,8 @@
 
 - Fixed undefined behaviour when copying zero-length vectors.
 
+- Fixed a C-level error in `f_consecutive_id()` when a data frame contained exotic columns.
+
 # fastplyr 0.9.92
 
 - Removed non-API C functions.
