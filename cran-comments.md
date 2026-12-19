@@ -1,3 +1,4 @@
-* Updated to version 0.9.92
+* Updated to version 0.9.93
 
-Removed non-API C entry points.
+Fixed undefined behaviour flagged by M1-SAN.
+
