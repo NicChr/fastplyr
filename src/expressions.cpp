@@ -727,9 +727,10 @@ bool call_contains_dplyr_mask(SEXP expr, SEXP rho){
       }
     }
     if (TYPEOF(branch) == SYMSXP){
-      SEXP branch_name = SHIELD(rlang::sym_as_character(branch)); ++NP;
-      if (is_fn_call(branch_name, dplyr_mask_fns, dplyr_str, rho)){
-        out = true;
+      SEXP branch_name = SHIELD(rlang::sym_as_character(branch));
+      out = is_fn_call(branch_name, dplyr_mask_fns, dplyr_str, rho);
+      YIELD(1);
+      if (out){
         break;
       }
     }

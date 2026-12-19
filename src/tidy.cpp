@@ -32,7 +32,7 @@ SEXP cpp_eval_all_tidy(SEXP quos, SEXP mask){
   const SEXP *p_expr_names = STRING_PTR_RO(expr_names);
 
   for (int i = 0; i < n_exprs; ++i){
-    SEXP result = SHIELD(eval_tidy(p_quos[i], mask)); ++NP;
+    SEXP result = SHIELD(eval_tidy(p_quos[i], mask));
     SEXP expr_name = p_expr_names[i];
 
     if (expr_name != R_BlankString){
@@ -41,6 +41,7 @@ SEXP cpp_eval_all_tidy(SEXP quos, SEXP mask){
       SET_STRING_ELT(out_names, i, expr_name);
     }
     SET_VECTOR_ELT(out, i, result);
+    YIELD(1);
   }
 
   attr::set_old_names(out, out_names);
