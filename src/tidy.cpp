@@ -855,12 +855,13 @@ SEXP cpp_grouped_df_as_grp(SEXP data){
     group_size = Rf_length(rows_i);
     const int* RESTRICT p_rows_i = INTEGER_RO(rows_i);
 
-    p_group_starts[0] = p_rows_i[0];
+    // Empty groups (e.g. unused factor levels) have a start location of 0
+    p_group_starts[0] = group_size > 0 ? p_rows_i[0] : 0;
     p_group_sizes[0] = group_size;
     p_sorted_group_starts[0] = 1;
     max_group_size = max_group_size < group_size ? group_size : max_group_size;
 
-    std::copy(&p_rows_i[0], &p_rows_i[group_size], &p_group_order[k]);
+    safe_copy_n(p_rows_i, group_size, p_group_order + k);
 
     for (int j = 0; j < group_size; ++j, ++k){
       p_group_id[p_rows_i[j] - 1] = 1;
@@ -871,16 +872,16 @@ SEXP cpp_grouped_df_as_grp(SEXP data){
       group_size = Rf_length(rows_i);
       const int* RESTRICT p_rows_i = INTEGER_RO(rows_i);
 
-      p_group_starts[i] = p_rows_i[0];
+      p_group_starts[i] = group_size > 0 ? p_rows_i[0] : 0;
       p_sorted_group_starts[i] = k + 1;
       p_group_sizes[i] = group_size;
       max_group_size = max_group_size < group_size ? group_size : max_group_size;
 
-      std::copy(&p_rows_i[0], &p_rows_i[group_size], &p_group_order[k]);
+      safe_copy_n(p_rows_i, group_size, p_group_order + k);
 
       for (int j = 0; j < group_size; ++j, ++k){
         p_group_id[p_rows_i[j] - 1] = i + 1;
-        groups_sorted = groups_sorted && p_group_order[k] > p_group_order[k - 1];
+        groups_sorted = groups_sorted && (k == 0 || p_group_order[k] > p_group_order[k - 1]);
       }
     }
   }

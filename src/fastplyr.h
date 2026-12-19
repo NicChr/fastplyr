@@ -2,10 +2,18 @@
 #define FASTPLYR_H
 
 #include <cheapr/c_api.h>
+#include <algorithm>
 #include <vector>
 
 using namespace cheapr;
 using namespace vec;
+
+template <typename T>
+inline void safe_copy_n(const T *src, R_xlen_t n, T *dst){
+  if (n > 0){
+    std::copy_n(src, n, dst);
+  }
+}
 
 SEXP get_list_element(SEXP list, const char *str);
 int cpp_n_group_vars(SEXP x);

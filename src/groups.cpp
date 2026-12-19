@@ -254,7 +254,7 @@ SEXP cpp_unlist_group_locs(SEXP x, SEXP group_sizes){
 
     for (int i = 0; i < n; k += m, ++i){
       m = Rf_length(p_x[i]);
-      std::copy(&loc_ptrs[i][0], &loc_ptrs[i][m], &p_out[k]);
+      safe_copy_n(loc_ptrs[i], m, p_out + k);
     }
     YIELD(1);
     return out;
@@ -276,7 +276,7 @@ SEXP cpp_unlist_group_locs(SEXP x, SEXP group_sizes){
 
     for (int i = 0; i < n; k += m, ++i){
       m = p_gs[i];
-      std::copy(&loc_ptrs[i][0], &loc_ptrs[i][m], &p_out[k]);
+      safe_copy_n(loc_ptrs[i], m, p_out + k);
     }
     YIELD(1);
     return out;
@@ -320,7 +320,7 @@ SEXP cpp_group_locs(SEXP order, SEXP group_sizes){
     group_size = p_gs[i];
     SET_VECTOR_ELT(group_locs, i, new_vector<int>(group_size));
     int* RESTRICT dest = INTEGER(p_out[i]);
-    std::copy(&p_o[k], &p_o[k + group_size], dest);
+    safe_copy_n(p_o + k, group_size, dest);
   }
   YIELD(NP);
   return group_locs;
