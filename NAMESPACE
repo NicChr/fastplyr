@@ -111,18 +111,22 @@ export(starts_with)
 export(tidy_quantiles)
 export(where)
 importFrom(cheapr,vector_length)
-importFrom(dplyr,.data)
-importFrom(dplyr,across)
-importFrom(dplyr,n)
-importFrom(dplyr,pick)
+importFrom(dplyr,
+  .data,
+  across,
+  n,
+  pick
+)
 importFrom(lifecycle,deprecated)
-importFrom(tidyselect,all_of)
-importFrom(tidyselect,any_of)
-importFrom(tidyselect,contains)
-importFrom(tidyselect,ends_with)
-importFrom(tidyselect,everything)
-importFrom(tidyselect,last_col)
-importFrom(tidyselect,num_range)
-importFrom(tidyselect,starts_with)
-importFrom(tidyselect,where)
+importFrom(tidyselect,
+  all_of,
+  any_of,
+  contains,
+  ends_with,
+  everything,
+  last_col,
+  num_range,
+  starts_with,
+  where
+)
 useDynLib(fastplyr, .registration = TRUE)
