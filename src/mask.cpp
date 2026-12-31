@@ -13,7 +13,7 @@ void init_mask_symbols(DllInfo* dll){
 }
 
 SEXP get_mask_top_env(SEXP mask){
-  return R_getVar(top_env_sym, mask, FALSE);
+  return get(top_env_sym, mask);
 }
 
 SEXP get_mask_data_vars(SEXP mask){

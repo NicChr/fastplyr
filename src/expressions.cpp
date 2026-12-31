@@ -1,4 +1,5 @@
 #include "fastplyr.h"
+#include <Rversion.h>
 
 // Helpers for working with R expressions
 
@@ -32,16 +33,50 @@ int match_fun(SEXP x, SEXP fns){
 
 // Basically R's get()
 
+#if R_VERSION >= R_Version(4, 5, 0)
+
 SEXP get(SEXP sym, SEXP rho){
-  if (Rf_isSymbol(sym)){
-    return R_getVarEx(sym, rho, TRUE, R_NilValue);
-  } else {
-    SEXP sym_ = Rf_protect(Rf_coerceVector(sym, SYMSXP));
-    SEXP out = Rf_protect(R_getVarEx(sym_, rho, TRUE, R_NilValue));
-    Rf_unprotect(2);
-    return out;
+  int32_t NP = 0;
+  if (!Rf_isSymbol(sym)){
+    SHIELD(sym = Rf_coerceVector(sym, SYMSXP)); ++NP;
   }
+  SEXP out = SHIELD(R_getVarEx(sym, rho, TRUE, R_NilValue)); ++NP;
+  YIELD(NP);
+  return out;
 }
+
+#else
+
+SEXP get(SEXP sym, SEXP rho){
+
+  int32_t NP = 0;
+  if (TYPEOF(sym) != SYMSXP){
+    SHIELD(sym = Rf_coerceVector(sym, SYMSXP)); ++NP;
+  }
+
+  if (TYPEOF(rho) != ENVSXP){
+    Rf_error("second argument to '%s' must be an environment", __func__);
+  }
+
+  // SEXP val = Rf_findVarInFrame(rho, sym); // get(inherits = F)
+  SEXP val = Rf_findVar(sym, rho); // get(inherits = T)
+
+  if (val == R_MissingArg){
+    YIELD(NP);
+    Rf_error("arg `sym` cannot be missing");
+  } else if (val == R_UnboundValue){
+    YIELD(NP);
+    return R_NilValue;
+  } else if (TYPEOF(val) == PROMSXP){
+    SHIELD(val);
+    val = eval(val, rho);
+    YIELD(1);
+  }
+  YIELD(NP);
+  return val;
+}
+
+#endif
 
 bool exists(SEXP sym, SEXP rho){
   return !Rf_isNull(get(sym, rho));

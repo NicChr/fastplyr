@@ -36,6 +36,7 @@ SEXP new_bare_data_mask();
 SEXP cpp_quos_drop_null(SEXP quos);
 SEXP r_deparse(SEXP quo);
 SEXP make_named_quos(SEXP quos);
+SEXP get(SEXP sym, SEXP rho);
 
 // Group metadata
 
