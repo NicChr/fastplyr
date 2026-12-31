@@ -6,6 +6,8 @@
 
 - Fixed a C-level error in `f_consecutive_id()` when a data frame contained exotic columns.
 
+- R dependency has dropped from R 4.5.0 to 4.1.0.
+
 # fastplyr 0.9.92
 
 - Removed non-API C functions.
