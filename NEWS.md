@@ -1,4 +1,4 @@
-# fastplyr (development version)
+# fastplyr 0.9.93
 
 - Fixed a segfault that occurred when a grouped data frame contained empty groups.
 
